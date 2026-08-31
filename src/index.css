@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background-color: #050608;
+    color: #e0e0e0;
+  }
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.font-tactical {
+  font-family: 'Chakra Petch', 'JetBrains Mono', sans-serif;
+}
+
+/* Custom scrollbars for code diff and terminal matching Elegant Dark theme */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #050608;
+}
+::-webkit-scrollbar-thumb {
+  background: #1f2937;
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #374151;
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.02); }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 3s infinite ease-in-out;
+}
+
+/* Custom shadow utilities matching Elegant Dark specifications */
+.shadow-glow-red {
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.35);
+}
+
+.shadow-glow-green {
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
+}
+
+.shadow-glow-pulse-green {
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+}
+
+.shadow-glow-button {
+  box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+}
+

@@ -1,0 +1,6 @@
+{
+  "name": "Vajra-Shield v3.0: Autonomous Cyber-Defense Platform for Indian Armed Forces",
+  "description": "Military-grade autonomous cyber-defense and self-healing cyber-reasoning platform for Indian Armed Forces operating under Zero Trust Architecture with air-gapped support, Hyperledger Fabric immutable ledger, automated playbooks, and UEBA analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
