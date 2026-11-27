@@ -1,0 +1,35 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.myjarvis.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.myjarvis.app'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // full  = screen control (Accessibility) ke saath
+    // basic = bina Accessibility ke, agar Play Protect "full" ko rok de
+    flavorDimensions 'mode'
+    productFlavors {
+        full {
+            dimension 'mode'
+        }
+        basic {
+            dimension 'mode'
+            applicationIdSuffix '.basic'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        encoding 'UTF-8'
+    }
+}

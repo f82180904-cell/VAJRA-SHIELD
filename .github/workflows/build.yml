@@ -1,0 +1,43 @@
+name: Jarvis APK banao
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Project taiyaar karo
+        run: |
+          mkdir work
+          if ls *.zip >/dev/null 2>&1; then
+            unzip -o "$(ls *.zip | head -n 1)" -d work
+          else
+            cp -r app settings.gradle build.gradle gradle.properties work/
+          fi
+          echo "PROJECT=$(dirname "$(find work -name settings.gradle | head -n 1)")" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: APK build karo
+        run: gradle -p "$PROJECT" assembleDebug --no-daemon
+
+      - name: APK ke naam saaf karo
+        run: |
+          mkdir out
+          cp "$PROJECT"/app/build/outputs/apk/full/debug/*.apk out/Jarvis-Full.apk
+          cp "$PROJECT"/app/build/outputs/apk/basic/debug/*.apk out/Jarvis-Lite.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jarvis-APK
+          path: out/*.apk
