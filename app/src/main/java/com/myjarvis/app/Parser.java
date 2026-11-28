@@ -640,7 +640,7 @@ public final class Parser {
         int app = index(AI_APPS);
         if (app < 0) return null;
         if (has("message|whatsapp|sms|call")) return null;
-        String drop = "ko|par|pe|mein|kholo|khol|kholkar|open|kar|karo|aur|and|se|app|mujhe|hai|usmein|usme|us|in|on|ask|type|likho|pucho|puch|search|bolo|send|bhejo|then|phir|start";
+        String drop = "ko|par|pe|mein|kholo|khol|kholkar|open|kar|karo|aur|and|se|app|mujhe|hai|usmein|usme|us|in|on|ask|type|likho|pucho|puch|search|bolo|send|bhejo|then|phir|start|ki";
         boolean writing = has("likho|type|pucho|puch|ask|bolo|search|script|bhejo|banao|banwao|batao");
         StringBuilder prompt = new StringBuilder();
         boolean started = false;

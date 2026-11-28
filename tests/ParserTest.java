@@ -144,6 +144,7 @@ public class ParserTest {
         t("gemini kholo aur agle video ke liye script likho", "AI_APP|gemini");
         t("gemini ko khol kar yah script likho agle video ke liye", "AI_APP|gemini");
         t("chatgpt se pucho black hole kya hota hai", "AI_APP|chatgpt|black hole kya hota hai");
+        t("जेमिनी खोलकर लिखो कि अगले वीडियो की स्क्रिप्ट बनाओ", "AI_APP|gemini|अगले वीडियो की स्क्रिप्ट बनाओ");
         t("जेमिनी खोलो", "OPEN_APP|जेमिनी");
         t("gemini khol do", "OPEN_APP|gemini");
         // schedule
