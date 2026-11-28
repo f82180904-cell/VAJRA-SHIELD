@@ -10,12 +10,16 @@ android {
         applicationId 'com.myjarvis.app'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '2.0'
+        ndk {
+            // phone ke liye ARM; x86_64 sirf emulator test ke liye (-Pemulator)
+            abiFilters = project.hasProperty('emulator') ? ['x86_64'] : ['arm64-v8a', 'armeabi-v7a']
+        }
     }
 
-    // full  = screen control (Accessibility) ke saath
-    // basic = bina Accessibility ke, agar Play Protect "full" ko rok de
+    // full  = screen control (Accessibility) aur notification padhne ke saath
+    // basic = in dono ke bina, agar Play Protect "full" ko rok de
     flavorDimensions 'mode'
     productFlavors {
         full {
@@ -32,4 +36,10 @@ android {
         targetCompatibility JavaVersion.VERSION_17
         encoding 'UTF-8'
     }
+}
+
+dependencies {
+    // Offline wake word (Apache 2.0)
+    implementation 'net.java.dev.jna:jna:5.18.1@aar'
+    implementation 'com.alphacephei:vosk-android:0.3.75@aar'
 }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Jarvis</string>
-    <string name="acc_desc">Aapke voice command par Back, Home, scroll, button dabana aur text likhna. Ye screen ka content sirf aapka command poora karne ke liye padhta hai, save ya send nahi karta.</string>
+    <string name="acc_desc">Voice command se screen par tap, scroll, type aur padhne ke liye, aur floating button ke liye. Password box nahi padhe jate. Agar aap app mein \'AI screen control\' khud chalu karte hain to us kaam ke dauran screen ka text Google Gemini ko bheja jata hai; warna screen ki jankari phone se bahar nahi jati.</string>
 </resources>

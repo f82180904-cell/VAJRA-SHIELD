@@ -1,72 +1,87 @@
-# Mera Jarvis (Android)
+# Jarvis AURIX (Android)
 
-Aawaaz se phone chalane wala app. Android 8 ya naya chahiye. iPhone par nahi chalega.
+**Your Phone. Your Intelligence. Your Control.**
+Hindi, Hinglish aur English mein bolkar phone chalane wala assistant. Android 8 ya naya.
 
-**Zaroori baat:** ye code abhi tak asli APK bana kar ya kisi phone par chala kar test NAHI hua hai.
-Command samajhne wala hissa test hua hai. Agar build ya phone mein error aaye to uska screenshot bhej dein.
+Ye app abhi kisi asli phone par test nahi hui hai. GitHub Actions par build, command-samajhne ke test aur
+emulator par kuch basic jaanch hoti hai. Mic, awaaz, WhatsApp jaise kaam sirf asli phone par parkhe ja sakte hain.
 
-## APK kahan milegi
+## Install
 
-Is branch (`jarvis-app`) mein code pehle se hai. Har push par APK apne aap banti hai.
-GitHub par login karke **Actions** tab kholein, "Jarvis APK banao" ki hare ✓ wali build chunein.
+1. Purana Jarvis uninstall karein (har build ki signing key alag hoti hai).
+2. **Actions** tab → "Jarvis APK banao" ki sabse nayi build → **Artifacts → Jarvis-APK** → zip extract karein.
+3. **Jarvis-Full.apk** install karein. Play Protect roke to Play Protect band mat kijiye; **Jarvis-Lite.apk** lein
+   (usme screen par tap/type aur notification padhna nahi hai).
 
-1. Hare ✓ wali build kholein, neeche **Artifacts → Jarvis-APK** download karein.
-2. Files app mein us zip ko extract karein. Andar do APK honge:
-   - **Jarvis-Full.apk**: saare features, screen control ke saath. Pehle ise try karein.
-   - **Jarvis-Lite.apk**: bina screen control (Back, scroll, click, type, screenshot, lock nahi).
-3. APK par tap karke install karein. Phone "unknown apps" ki ijazat maange to Files app ko dein, aur install ke baad wapas band kar dein.
+## Setup (ek baar)
 
-### Agar Play Protect install rok de
-India mein Google, bahar se install hone wale Accessibility wale apps ko rok sakta hai.
-Aisa ho to **Play Protect band mat kijiye**. **Jarvis-Lite.apk** install karein,
-aur screen control ke liye Google ka **Voice Access** app use karein (English mein).
+1. App kholein → Mic, Contacts, Phone, Notification: **Allow**.
+2. **Settings → Permissions** mein baaki chalu karein: Screen control, Doosre apps ke upar dikhana,
+   Notification padhna, Silent/DND, Brightness, Battery bachat se chhoot.
+   "Restricted setting" aaye to: App info → ⋮ → **Allow restricted settings**.
+3. Xiaomi/Vivo/Oppo/Realme: App info → **Autostart** on, Battery **No restrictions**.
+4. **Home** par "Background mein sunna" chalu karein.
+5. Google app ko mic permission dein. Hindi offline speech bhi download kar sakte hain.
+   Awaaz ke liye "Speech Services by Google" mein Hindi voice data chahiye.
+6. (Optional) **Settings → AI dimaag** mein apni Gemini API key daalein.
 
-## Pehli baar setup
+## Istemal
 
-1. Jarvis kholein → **Mic, Contacts, Call permission** → Allow.
-2. (Full version) **Screen control ON karein** → Installed apps → Jarvis → On.
-   "Restricted setting" likha aaye to: Settings → Apps → Jarvis → ⋮ → **Allow restricted settings**, phir dobara try karein.
-3. Screen par neela **J** button aayega. Kisi bhi app ke upar use dabakar boliye.
+"Jarvis" boliye, phir kaam. Chup rahenge to wo poochhegi: "जी, आपको क्या चाहिए?"
+Naam Settings se badal sakte hain.
 
-Bina haath lagaye shuru karne ke liye "Hey Google, open Jarvis" try karein. Jarvis khulte hi sunne lagta hai.
-
-## Commands
-
-| Boliye | Kya hoga |
+| Boliye | Kya hota hai |
 |---|---|
-| YouTube kholo / Camera kholo | App khulega |
-| Mummy ko call karo | Seedha call lagega |
-| Rahul ko WhatsApp message bhejo main aa raha hoon | Message likha hua khulega |
-| Rahul ko SMS bhejo kal milte hain | SMS likha hua khulega |
-| YouTube par Arijit Singh chalao | YouTube search |
-| Google karo aaj ka mausam | Google search |
-| Delhi ka rasta batao | Map |
-| Torch on karo / Torch band karo | Torch |
-| Volume badhao / Volume kam karo | Media volume |
-| Subah 7 baje ka alarm lagao | Alarm |
-| 5 minute ka timer lagao | Timer |
-| Time kya hua / Battery kitni hai | Bolkar batayega |
-| Agla gaana / Gaana roko | Music control |
-| WiFi settings kholo | Settings (on/off aapko dabana hoga) |
-| Back / Home / Recent apps | Full version |
-| Neeche scroll karo / Upar scroll karo | Full version |
-| Search par click karo / Send dabao | Full version |
-| Type karo namaste | Full version (pehle box par tap karein) |
-| Notification dikhao / Screenshot lo / Phone lock karo | Full version |
+| यूट्यूब खोलो / zara camera khol do | App khulta hai |
+| पापा को कॉल करो | Call |
+| रवि को व्हाट्सएप पर मैसेज भेजो कि कल आना | Likhta hai, **पूछकर** bhejta hai |
+| 4 baje Gemini khol dena aur ye script likhna | Script poochhta hai, 4 baje chalata hai |
+| हर दिन सुबह 8 बजे यूट्यूब खोलना | Roz ka task |
+| gemini se pucho black hole kya hota hai | Gemini app mein likhkar poochhta hai |
+| python tutorial search karke pehla result kholo | Web search, pehla result |
+| youtube par arijit singh ke gaane chalao | Search karke pehla video |
+| torch jalao, volume badhao, brightness kam karo, silent karo | Device control |
+| neeche scroll karo, back jao, login button dabao, type karo … | Screen control |
+| notification padho / screen padho | Bolkar sunata hai |
+| 10 minute ka timer, subah 7 baje alarm, 6 baje dawai ki yaad dilana | Alarm, timer, reminder |
+| yaad rakho ki … / kya yaad hai | Yaadein |
+| jab battery 20 percent ho to batao | Trigger |
+| ruko / bas | Sab rok deta hai |
 
-Contact ka naam waise hi boliye jaise phone mein save hai (poora shabd).
+AI key ho to isse alag baatein aur kaam bhi samajhne ki koshish karta hai.
+"AI screen control" (alag se chalu karna padta hai) screen dekhkar tap/type karta hai.
 
-## Is version mein kya NAHI hai
-- Hamesha sunne wala "Hey Jarvis" wake word
-- Lock screen par kaam karna
-- ChatGPT jaisi baat-cheet (ye tay commands samajhta hai)
-- Khud se WhatsApp/SMS bhejna, ya WiFi/Bluetooth khud on-off karna
+## Kya chalta hai, kya nahi
+
+| Hissa | Haalat |
+|---|---|
+| Hindi/Hinglish commands, multi-step, schedule, reminders, memory | Bana hua |
+| Background wake word (offline, Vosk) | Bana hua; asli phone par pehchaan jaanchni baaki |
+| Screen tap/type/scroll, notification padhna | Permission chahiye; har app mein ek jaisa nahi chalega |
+| Khuli baatcheet, mushkil kaam, AI screen control | Apni Gemini key aur internet chahiye |
+| Phone ka lock kholna, WiFi/Bluetooth seedha badalna, app force-band karna | Android ki rok |
+| Restart ke baad mic apne aap chalu karna | Android ki rok; notification par ek tap |
+| Location wale triggers, email apne aap bhejna, cloud sync | Nahi bana |
+
+Design AURIX spec par hai, par code Java aur custom views mein hai (Kotlin/Compose/Room nahi).
 
 ## Suraksha aur privacy
-- App ke paas internet permission nahi hai. Awaaz ko text mein phone ki speech service (aam taur par Google) badalti hai, jo internet use kar sakti hai.
-- Screen control bahut taqatwar permission hai. Bank/UPI app use karte waqt ise band rakhna behtar hai.
-- Unlocked phone par koi bhi is app ko bolkar chala sakta hai.
-- Internet se mile anjaan "Jarvis APK" ko Accessibility permission mat dijiye.
 
-## Dhyan rahe
-Har nayi build ki signing key alag hoti hai, isliye naya version daalne se pehle purana uninstall karein.
+- Wake word phone ke andar hi pehchana jata hai. Background sunte waqt notification hamesha dikhta hai.
+- Naam ke baad ki baat phone ki speech service (aam taur par Google) sunti hai; wo internet use kar sakti hai.
+- Internet permission sirf inke liye: Gemini (aapki key), mausam (Open-Meteo, sheher ka naam), web khojna
+  (Google; "pehla result" ke liye DuckDuckGo).
+- AI key ho to aapke sawal aur haal ki chat Google Gemini ko jati hai. Muft tier mein Google use data se products
+  sudhar sakta hai aur insaan padh sakte hain. API ki shart 18+ hai.
+- "AI screen control" chalu ho to us kaam ke dauran screen ka text bhi Gemini ko jata hai (password box nahi;
+  lambe number chhupa diye jate hain).
+- Message bhejne, risky button aur sab tasks mitane se pehle poochha jata hai. Bank/UPI/payment apps ke andar
+  koi tap/type nahi. Password/OTP box mein nahi likhta.
+- API key Android Keystore se encrypt hoti hai. Baaki data app ke private storage mein.
+- Unlocked phone par koi bhi bolkar chala sakta hai. Anjaan "Jarvis APK" ko Accessibility mat dijiye.
+
+## Code
+
+`app/src/main/java/com/myjarvis/app/`: `Parser` (command samajhna), `Actions` (phone ke kaam), `Assistant`
+(plan, confirm, AI), `Agent` (screen automation), `Voice`/`WakeService` (sunna), `Safety` (rok-tok),
+`Scheduler`, `MainActivity` (UI). Tests: `tests/ParserTest.java`.

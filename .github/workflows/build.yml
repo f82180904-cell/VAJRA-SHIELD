@@ -6,18 +6,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
-
-      - name: Project taiyaar karo
-        run: |
-          mkdir work
-          if ls *.zip >/dev/null 2>&1; then
-            unzip -o "$(ls *.zip | head -n 1)" -d work
-          else
-            cp -r app settings.gradle build.gradle gradle.properties work/
-          fi
-          echo "PROJECT=$(dirname "$(find work -name settings.gradle | head -n 1)")" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v5
         with:
@@ -28,16 +19,51 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: APK build karo
-        run: gradle -p "$PROJECT" assembleDebug --no-daemon
-
-      - name: APK ke naam saaf karo
+      - name: Command samajhne ke test
         run: |
+          set -o pipefail
+          mkdir -p /tmp/jt
+          P=app/src/main/java/com/myjarvis/app
+          javac -encoding utf-8 -sourcepath /tmp/jt -d /tmp/jt $P/Cmd.java $P/When.java $P/Text.java $P/Parser.java $P/Safety.java tests/ParserTest.java
+          java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp /tmp/jt ParserTest | tee test.log \
+            || { echo "::error title=Tests::$(grep -A2 FAIL test.log | head -c 3000 | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+
+      - name: Wake word model laao (Vosk, Apache 2.0)
+        run: |
+          curl -fL --retry 3 -o /tmp/model.zip https://alphacephei.com/vosk/models/vosk-model-small-en-in-0.4.zip
+          unzip -q /tmp/model.zip -d /tmp/model
+          mkdir -p app/src/main/assets
+          mv /tmp/model/vosk-model-small-en-in-0.4 app/src/main/assets/model-en-in
+          uuidgen > app/src/main/assets/model-en-in/uuid
+          python3 tools/vocab.py app/src/main/assets/model-en-in app/src/main/assets/vosk-words.txt
+
+      - name: APK build karo
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon 2>&1 | tee build.log \
+            || { echo "::error title=Build::$(grep -E -A3 'error:|What went wrong|ERROR' build.log | head -c 3800 | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
           mkdir out
-          cp "$PROJECT"/app/build/outputs/apk/full/debug/*.apk out/Jarvis-Full.apk
-          cp "$PROJECT"/app/build/outputs/apk/basic/debug/*.apk out/Jarvis-Lite.apk
+          cp app/build/outputs/apk/full/debug/*.apk out/Jarvis-Full.apk
+          cp app/build/outputs/apk/basic/debug/*.apk out/Jarvis-Lite.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: Jarvis-APK
           path: out/*.apk
+
+      - name: Emulator ke liye x86_64 build
+        run: gradle assembleFullDebug -Pemulator --no-daemon
+
+      - name: KVM chalu karo
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulator par chala kar jaancho
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          script: bash tools/smoke.sh
