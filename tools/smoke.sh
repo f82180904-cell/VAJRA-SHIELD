@@ -86,10 +86,10 @@ import re, sys
 import xml.etree.ElementTree as ET
 try:
     nodes = list(ET.parse("/tmp/ui.xml").iter("node"))
-    want = sys.argv[1]
+    want = sys.argv[1].lower()  # dialog ke button CAPITAL mein dikhte hain
     # pehle hoo-ba-hoo text (neeche wale tab), phir andar kahin bhi
-    found = [n for n in nodes if n.get("text", "").split("\n")[-1].strip() == want][-1:] \
-        or [n for n in nodes if want in n.get("text", "")][:1]
+    found = [n for n in nodes if n.get("text", "").split("\n")[-1].strip().lower() == want][-1:] \
+        or [n for n in nodes if want in n.get("text", "").lower()][:1]
     for node in found:
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
         print((x1 + x2) // 2, (y1 + y2) // 2)
