@@ -44,11 +44,12 @@ final class Assistant {
     }
 
     void handle(String text, Result.Done done) {
-        Store.chat(c, true, text);
-        Bus.message(true, text);
-        Bus.state(Bus.State.EXECUTING, text);
         List<Cmd> cmds = Parser.parse(text, Prefs.name(c));
         Cmd first = cmds.get(0);
+        boolean memory = first.type == Cmd.Type.REMEMBER || first.type == Cmd.Type.RECALL;
+        Store.chat(c, true, text, memory && !Prefs.flag(c, "aiMemory", false));
+        Bus.message(true, text);
+        Bus.state(Bus.State.EXECUTING, text);
 
         if (first.type == Cmd.Type.STOP) {
             boolean had = pending != null;
@@ -86,6 +87,11 @@ final class Assistant {
         steps(cmds, 0, "", false, generation, done);
     }
 
+    /** "जी, बोलिए" ke baad ka jawab: naya command. */
+    void fresh(String text, Result.Done done) {
+        steps(Parser.parse(text, Prefs.name(c)), 0, "", false, generation, done);
+    }
+
     /** Scheduled task: user ne pehle hi bola tha. */
     void runScheduled(String command) {
         Bus.message(false, "⏰ " + command);
@@ -97,7 +103,7 @@ final class Assistant {
         if (r.waiting()) pending = r;
         String shown = r.show.isEmpty() ? r.say : r.say + "\n\n" + r.show;
         if (!shown.trim().isEmpty()) {
-            Store.chat(c, false, shown);
+            Store.chat(c, false, r.secret ? "(स्क्रीन/notification पढ़कर सुनाया)" : shown, r.secret);
             Bus.message(false, shown);
         }
         done.done(r);
@@ -112,7 +118,7 @@ final class Assistant {
         }
         Result.Done after = r -> {
             if (gen != generation) return;
-            Store.log(c, cmd.raw, (r.ok ? "" : "नहीं हुआ: ") + r.say);
+            Store.log(c, cmd.raw, r.secret ? "पढ़कर सुनाया" : (r.ok ? "" : "नहीं हुआ: ") + r.say);
             proceed(cmds, i, said, fromAi, gen, r, done);
         };
         // AI ne khud call ya send dabane ko kaha ho to pehle user se poochho
@@ -142,7 +148,14 @@ final class Assistant {
             String summary = !r.ok && cmds.size() > 1 ? (said + " कदम " + (i + 1) + " पर रुक गई: " + r.say).trim() : total;
             Result end = r.ok ? Result.ok(summary) : Result.fail(summary);
             end.show = r.show;
+            end.secret = r.secret;
             finish(end, done);
+            return;
+        }
+        // padha hua niji text aakhri jawab mein jodne ke bajay abhi suna do
+        if (r.secret) {
+            Bus.message(false, r.say);
+            Speaker.say(c, r.say, () -> steps(cmds, i + 1, said, fromAi, gen, done));
             return;
         }
         Bus.MAIN.postDelayed(() -> steps(cmds, i + 1, total, fromAi, gen, done), Math.max(300, r.wait));
@@ -197,6 +210,7 @@ final class Assistant {
         JSONArray chat = Store.list(c, Store.CHAT);
         for (int i = Math.max(0, chat.length() - 10); i < chat.length() - 1; i++) {
             JSONObject m = chat.optJSONObject(i);
+            if (m.optBoolean("hidden")) continue;
             if (contents.length() == 0 && !m.optBoolean("user")) continue;
             contents.put(Gemini.turn(m.optBoolean("user"), m.optString("text")));
         }

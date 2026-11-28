@@ -678,8 +678,11 @@ public class MainActivity extends Activity implements Bus.Listener {
             Speaker.say(this, "अब से मेरा नाम " + value + " है।", null);
             show(4);
         }));
-        line(naming, "Ye naam background mein sunne ke liye bhi chalega. Saaf, 2-3 hisson wala naam behtar pehchana jata hai. "
-                + "App ke icon ke neeche ka naam nahi badalta.", Ui.MUTED);
+        boolean known = WakeService.knownName(this, Prefs.name(this));
+        line(naming, known ? "✅ Ye naam background mein bhi pehchana ja sakta hai."
+                : "⚠️ Ye naam offline model ki shabd-list mein nahi hai, isliye background mein shayad na sune. "
+                + "Tab tak \"Jarvis\" bolna bhi chalega. Baatcheet aur screen par naam wahi rahega.", known ? Ui.GREEN : Ui.AMBER);
+        line(naming, "App ke icon ke neeche ka naam nahi badalta.", Ui.MUTED);
         page.addView(naming);
 
         page.addView(Ui.title(this, "AWAAZ AUR BHASHA"));

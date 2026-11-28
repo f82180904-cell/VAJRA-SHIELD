@@ -152,9 +152,14 @@ final class Store {
     }
 
     static void chat(Context c, boolean user, String text) {
+        chat(c, user, text, false);
+    }
+
+    /** hidden = chat mein dikhe, par AI ko history mein na bheja jaye. */
+    static void chat(Context c, boolean user, String text, boolean hidden) {
         JSONObject o = entry("text", text);
         try {
-            o.put("user", user);
+            o.put("user", user).put("hidden", hidden);
         } catch (JSONException ignored) {
             // boolean hamesha valid hai
         }

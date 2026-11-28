@@ -85,6 +85,7 @@ public class JarvisAccessibilityService extends AccessibilityService {
         float density = getResources().getDisplayMetrics().density;
         int size = (int) (56 * density);
         OrbView view = new OrbView(this);
+        view.quiet = true;
         view.setContentDescription("assistant bubble");
 
         WindowManager.LayoutParams params = new WindowManager.LayoutParams(size, size,

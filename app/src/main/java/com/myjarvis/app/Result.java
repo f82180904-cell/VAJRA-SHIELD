@@ -20,6 +20,7 @@ final class Result {
     long wait = 700;       // agle kadam se pehle ruko
     Job confirm;
     TextJob slot;
+    boolean secret;        // notification/screen ka text: na save ho, na AI ko jaye
     boolean chatSlot;      // halki baatcheet: naya command aaye to wahi chalao
 
     private Result(boolean ok, String say) {

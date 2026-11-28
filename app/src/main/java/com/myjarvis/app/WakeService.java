@@ -159,19 +159,31 @@ public class WakeService extends Service implements RecognitionListener, Voice.M
         });
     }
 
-    /** Naam ke shabd model ki list mein hon to sirf wahi suno (kam galtiyan). */
-    private String grammar(String name) {
+    private static String checkedName = "";
+    private static boolean checkedKnown;
+
+    /** Kya naam offline model ki shabd-list mein hai? Nahi to background mein pehchanna mushkil hai. */
+    static boolean knownName(Context c, String name) {
         String lower = Text.latinAll(name).toLowerCase(Locale.ROOT).trim();
+        if (lower.equals(checkedName)) return checkedKnown;
         Set<String> missing = new HashSet<>();
         for (String w : lower.split("\\s+")) missing.add(w);
         try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(getAssets().open("vosk-words.txt"), StandardCharsets.UTF_8))) {
+                new InputStreamReader(c.getAssets().open("vosk-words.txt"), StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null && !missing.isEmpty()) missing.remove(line.trim());
         } catch (IOException e) {
-            return null;
+            return false;
         }
-        if (!missing.isEmpty()) return null;
+        checkedName = lower;
+        checkedKnown = missing.isEmpty();
+        return checkedKnown;
+    }
+
+    /** Naam model mein ho to sirf wahi suno (kam galtiyan). */
+    private String grammar(String name) {
+        if (!knownName(this, name)) return null;
+        String lower = Text.latinAll(name).toLowerCase(Locale.ROOT).trim();
         return new JSONArray().put(lower).put("hey " + lower).put("[unk]").toString();
     }
 
@@ -223,10 +235,14 @@ public class WakeService extends Service implements RecognitionListener, Voice.M
     }
 
     private void check(String hypothesis, String key) {
-        if (paused || hypothesis == null) return;
+        // apni hi awaaz se na jaage
+        if (paused || hypothesis == null || Speaker.speaking()) return;
         try {
             String heard = new JSONObject(hypothesis).optString(key);
-            if (!heard.isEmpty() && Safety.wakes(heard, Prefs.name(this))) {
+            String name = Prefs.name(this);
+            boolean woke = Safety.wakes(heard, name)
+                    || (!knownName(this, name) && Safety.wakes(heard, "Jarvis"));
+            if (!heard.isEmpty() && woke) {
                 pause();
                 Voice.get(this).start();
             }

@@ -99,7 +99,8 @@ final class Speaker {
     /** Bolta hai; khatam hone par done chalta hai (TTS na ho to bhi). */
     static void say(Context context, String text, Runnable done) {
         Bus.MAIN.post(() -> {
-            after = done;
+            // reminder jaisi beech ki awaaz chalti baatcheet ka agla kadam na mitaye
+            if (done != null) after = done;
             if (text == null || text.isEmpty() || !Prefs.flag(context, "speak", true)) {
                 finished();
                 return;
@@ -111,10 +112,14 @@ final class Speaker {
             // TTS atak jaye to bhi baatcheet na ruke
             int mine = counter + (ready ? 0 : 1);
             Bus.MAIN.postDelayed(() -> {
-                if (mine == counter && after == done) finished();
+                if (mine == counter) finished();
             }, 4000 + text.length() * 110L);
             if (failed) finished();
         });
+    }
+
+    static boolean speaking() {
+        return tts != null && ready && tts.isSpeaking();
     }
 
     private static void speakNow(Context context, String text) {

@@ -133,6 +133,12 @@ final class Actions {
         return n != null && n.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
 
+    private static Result secret(String say) {
+        Result r = Result.ok(say);
+        r.secret = true;
+        return r;
+    }
+
     static void run(Context c, Cmd cmd, Result.Done done) {
         try {
             Result r = execute(c, cmd, done);
@@ -147,8 +153,12 @@ final class Actions {
         String name = Prefs.name(c);
         switch (cmd.type) {
             // ---------- baatcheet ----------
-            case HELLO:
-                return Result.ok(pick("जी, बोलिए।", "हाँ जी, मैं सुन रही हूँ।", "नमस्ते! बताइए, क्या करूँ?"));
+            case HELLO: {
+                Result r = Result.ask(pick("जी, बोलिए।", "हाँ जी, मैं सुन रही हूँ।", "नमस्ते! बताइए, क्या करूँ?"),
+                        (text, d) -> Assistant.get(c).fresh(text, d));
+                r.chatSlot = true;
+                return r;
+            }
             case HOW_ARE_YOU: {
                 Result r = Result.ask(pick("मैं बहुत अच्छी हूँ, पूछने के लिए शुक्रिया। आप कैसे हैं?",
                         "एकदम बढ़िया! आपका दिन कैसा जा रहा है?"), (text, d) -> Assistant.get(c).chatReply(text, d));
@@ -225,11 +235,11 @@ final class Actions {
                 if (NotificationService.instance == null) {
                     return Result.fail("Notification पढ़ने की अनुमति नहीं है। Settings में Permissions से चालू कीजिए।");
                 }
-                return Result.ok(NotificationService.instance.summary());
+                return secret(NotificationService.instance.summary());
             case SCREEN_READ: {
                 if (screen() == null) return Result.fail(NEED_SCREEN);
                 String text = screen().readScreen();
-                return Result.ok(text.isEmpty() ? "स्क्रीन पर पढ़ने लायक कुछ नहीं मिला।" : text);
+                return secret(text.isEmpty() ? "स्क्रीन पर पढ़ने लायक कुछ नहीं मिला।" : text);
             }
 
             // ---------- apps ----------

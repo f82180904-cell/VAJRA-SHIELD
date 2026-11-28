@@ -47,6 +47,8 @@ final class Agent {
         } else {
             run++;
             busy = true;
+            // lambe kaam ke beech "Jarvis ... ruko" sunai de
+            if (Voice.wake != null) Voice.wake.resume();
             step(goal, new ArrayList<>(), 0, run, done);
         }
     }
@@ -129,6 +131,11 @@ final class Agent {
         JarvisAccessibilityService.Item item = index >= 0 && index < items.size() ? items.get(index) : null;
         String pkg = screen.currentPackage();
         Bus.state(Bus.State.EXECUTING, say.isEmpty() ? action : say);
+        if (pkg.equals(c.getPackageName()) && (action.equals("tap") || action.equals("type") || action.equals("enter"))) {
+            history.add("not allowed to control the assistant's own app; open the target app");
+            next(goal, history, n, mine, done);
+            return;
+        }
 
         switch (action) {
             case "tap": {

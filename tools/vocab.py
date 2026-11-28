@@ -33,3 +33,6 @@ with open(out, "w", encoding="utf-8") as f:
     f.write("\n".join(words) + "\n")
 print("::notice title=Wake vocab::words=%d jarvis=%s priya=%s hey=%s graph=%s" % (
     len(words), "jarvis" in words, "priya" in words, "hey" in words, ",".join(sorted(os.listdir(graph)))))
+names = ["maya", "tara", "nova", "zara", "siri", "alexa", "friday", "riya", "priya", "anu", "neha", "meera",
+         "sara", "angel", "pooja", "sonia", "anjali", "jenny", "lucy", "rani", "aurix"]
+print("::notice title=Names in vocab::" + " ".join(n for n in names if n in words))

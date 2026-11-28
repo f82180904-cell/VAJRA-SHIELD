@@ -77,6 +77,58 @@ adb shell input keyevent KEYCODE_HOME
 sleep 10
 adb shell dumpsys activity services $PKG/.WakeService | grep -q "isForeground=true" && ok "background mein bhi chalu" || bad "background mein band ho gayi"
 
+# Pehli baar kholna (welcome), phir saare tab aur task dialog: crash to nahi?
+tap_text() { # screen par is text wali cheez dabao
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+  XY=$(python3 - "$1" <<'PY'
+import re, sys
+import xml.etree.ElementTree as ET
+try:
+    nodes = list(ET.parse("/tmp/ui.xml").iter("node"))
+    want = sys.argv[1]
+    # pehle hoo-ba-hoo text (neeche wale tab), phir andar kahin bhi
+    found = [n for n in nodes if n.get("text", "").split("\n")[-1].strip() == want][-1:] \
+        or [n for n in nodes if want in n.get("text", "")][:1]
+    for node in found:
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+except Exception:
+    pass
+PY
+)
+  [ -n "$XY" ] || return 1
+  adb shell input tap $XY
+  sleep 3
+}
+
+adb shell pm clear $PKG >/dev/null
+adb shell settings put global window_animation_scale 0
+adb shell mkdir -p /data/data/$PKG/shared_prefs
+printf '%s\n' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>" '<map><boolean name="animation" value="false" /></map>' > /tmp/jarvis.xml
+adb push /tmp/jarvis.xml /data/data/$PKG/shared_prefs/jarvis.xml >/dev/null
+APPUID=$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')
+adb shell chown -R $APPUID:$APPUID /data/data/$PKG/shared_prefs
+adb shell restorecon -R /data/data/$PKG/shared_prefs
+adb shell am start -n $PKG/.MainActivity >/dev/null
+sleep 6
+tap_text "Aage" && ok "pehli baar: welcome" || bad "welcome dialog nahi mila"
+for i in 1 2 3 4; do adb shell input keyevent KEYCODE_BACK; sleep 1; front | grep -q $PKG && break; done
+adb shell pm grant $PKG android.permission.RECORD_AUDIO
+adb shell pm grant $PKG android.permission.READ_CONTACTS
+adb shell am start -n $PKG/.MainActivity >/dev/null
+sleep 4
+for tab in Chat Tasks Control Settings Home; do
+  tap_text "$tab" && front | grep -q $PKG && ok "tab $tab" || bad "tab $tab"
+done
+tap_text "Tasks" && tap_text "Naya task" && ok "naya task dialog" || bad "naya task dialog"
+adb shell input keyevent KEYCODE_BACK; sleep 2
+tap_text "Naya trigger" && ok "trigger dialog" || bad "trigger dialog"
+adb shell input keyevent KEYCODE_BACK; sleep 2
+tap_text "Settings"
+for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 500 1500 500 300 200; sleep 1; done
+front | grep -q $PKG && ok "settings poora scroll" || bad "settings scroll | front=$(front)"
+
 CRASH=$(adb logcat -d | grep -A 18 "FATAL EXCEPTION" | head -n 40 | cut -c 20-220 | sed ':a;N;$!ba;s/\n/%0A/g')
 if [ -n "$CRASH" ]; then
   echo "::error title=Crash::$CRASH"

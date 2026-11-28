@@ -20,6 +20,7 @@ class OrbView extends View implements Bus.Listener {
     private RadialGradient glow;
     private int glowColor;
     private float glowRadius;
+    boolean quiet;      // chhota floating button: khaali baithe animation nahi
 
     OrbView(Context context) {
         super(context);
@@ -119,7 +120,9 @@ class OrbView extends View implements Bus.Listener {
             canvas.drawArc(box, start, 100 - ring * 10, false, paint);
             canvas.drawArc(box, start + 180, 60 + ring * 15, false, paint);
         }
-        if (animate && isShown()) postInvalidateDelayed(state == Bus.State.IDLE || state == Bus.State.STANDBY ? 50 : 16);
+        boolean resting = state == Bus.State.IDLE || state == Bus.State.STANDBY
+                || state == Bus.State.DONE || state == Bus.State.ERROR;
+        if (animate && isShown() && !(quiet && resting)) postInvalidateDelayed(resting ? 50 : 16);
     }
 
     @Override
